@@ -1,0 +1,1011 @@
+{
+    "meta": {
+        "count": 82085,
+        "db_response_time_ms": 122,
+        "page": 1,
+        "per_page": 200,
+        "groups_count": 200
+    },
+    "group_by": [
+        {
+            "key": "https://openalex.org/I4210155236",
+            "key_display_name": "National Research Council",
+            "count": 9376
+        },
+        {
+            "key": "https://openalex.org/I4210153126",
+            "key_display_name": "Istituti di Ricovero e Cura a Carattere Scientifico",
+            "count": 6135
+        },
+        {
+            "key": "https://openalex.org/I9360294",
+            "key_display_name": "University of Bologna",
+            "count": 4871
+        },
+        {
+            "key": "https://openalex.org/I861853513",
+            "key_display_name": "Sapienza University of Rome",
+            "count": 4523
+        },
+        {
+            "key": "https://openalex.org/I138689650",
+            "key_display_name": "University of Padua",
+            "count": 4008
+        },
+        {
+            "key": "https://openalex.org/I1294671590",
+            "key_display_name": "Centre National de la Recherche Scientifique",
+            "count": 3740
+        },
+        {
+            "key": "https://openalex.org/I71267560",
+            "key_display_name": "University of Naples Federico II",
+            "count": 3574
+        },
+        {
+            "key": "https://openalex.org/I189158943",
+            "key_display_name": "University of Milan",
+            "count": 3235
+        },
+        {
+            "key": "https://openalex.org/I93860229",
+            "key_display_name": "Politecnico di Milano",
+            "count": 3204
+        },
+        {
+            "key": "https://openalex.org/I45084792",
+            "key_display_name": "University of Florence",
+            "count": 3046
+        },
+        {
+            "key": "https://openalex.org/I108290504",
+            "key_display_name": "University of Pisa",
+            "count": 2638
+        },
+        {
+            "key": "https://openalex.org/I83816512",
+            "key_display_name": "University of Genoa",
+            "count": 2614
+        },
+        {
+            "key": "https://openalex.org/I875825670",
+            "key_display_name": "National Institute for Astrophysics",
+            "count": 2513
+        },
+        {
+            "key": "https://openalex.org/I55143463",
+            "key_display_name": "University of Turin",
+            "count": 2343
+        },
+        {
+            "key": "https://openalex.org/I900890020",
+            "key_display_name": "University of Palermo",
+            "count": 2262
+        },
+        {
+            "key": "https://openalex.org/I177477856",
+            "key_display_name": "Polytechnic University of Turin",
+            "count": 2076
+        },
+        {
+            "key": "https://openalex.org/I134820265",
+            "key_display_name": "Consejo Superior de Investigaciones Cient\u00edficas",
+            "count": 1782
+        },
+        {
+            "key": "https://openalex.org/I5561750",
+            "key_display_name": "University of Bari Aldo Moro",
+            "count": 1714
+        },
+        {
+            "key": "https://openalex.org/I116067653",
+            "key_display_name": "University of Rome Tor Vergata",
+            "count": 1673
+        },
+        {
+            "key": "https://openalex.org/I124357947",
+            "key_display_name": "University of London",
+            "count": 1659
+        },
+        {
+            "key": "https://openalex.org/I66752286",
+            "key_display_name": "University of Milano-Bicocca",
+            "count": 1656
+        },
+        {
+            "key": "https://openalex.org/I122534668",
+            "key_display_name": "Marche Polytechnic University",
+            "count": 1646
+        },
+        {
+            "key": "https://openalex.org/I160013858",
+            "key_display_name": "Istituto Nazionale di Fisica Nucleare",
+            "count": 1632
+        },
+        {
+            "key": "https://openalex.org/I39063666",
+            "key_display_name": "University of Catania",
+            "count": 1489
+        },
+        {
+            "key": "https://openalex.org/I2802779139",
+            "key_display_name": "Stazione Zoologica Anton Dohrn",
+            "count": 1481
+        },
+        {
+            "key": "https://openalex.org/I4210114340",
+            "key_display_name": "Istituto di Scienze Marine del Consiglio Nazionale delle Ricerche",
+            "count": 1476
+        },
+        {
+            "key": "https://openalex.org/I4210148025",
+            "key_display_name": "Institut National des Sciences de l'Univers",
+            "count": 1419
+        },
+        {
+            "key": "https://openalex.org/I142444530",
+            "key_display_name": "University of Trieste",
+            "count": 1374
+        },
+        {
+            "key": "https://openalex.org/I25217355",
+            "key_display_name": "University of Pavia",
+            "count": 1345
+        },
+        {
+            "key": "https://openalex.org/I39804081",
+            "key_display_name": "Sorbonne Universit\u00e9",
+            "count": 1310
+        },
+        {
+            "key": "https://openalex.org/I29078338",
+            "key_display_name": "Istituto Nazionale di Geofisica e Vulcanologia",
+            "count": 1300
+        },
+        {
+            "key": "https://openalex.org/I112862951",
+            "key_display_name": "University of Messina",
+            "count": 1297
+        },
+        {
+            "key": "https://openalex.org/I1305996414",
+            "key_display_name": "Helmholtz Association of German Research Centres",
+            "count": 1285
+        },
+        {
+            "key": "https://openalex.org/I172446870",
+            "key_display_name": "University of Cagliari",
+            "count": 1251
+        },
+        {
+            "key": "https://openalex.org/I27483092",
+            "key_display_name": "University of Perugia",
+            "count": 1230
+        },
+        {
+            "key": "https://openalex.org/I1320481043",
+            "key_display_name": "European Union",
+            "count": 1169
+        },
+        {
+            "key": "https://openalex.org/I4210104593",
+            "key_display_name": "Governo Italiano",
+            "count": 1165
+        },
+        {
+            "key": "https://openalex.org/I149461666",
+            "key_display_name": "Ca' Foscari University of Venice",
+            "count": 1138
+        },
+        {
+            "key": "https://openalex.org/I122346577",
+            "key_display_name": "University of Modena and Reggio Emilia",
+            "count": 1136
+        },
+        {
+            "key": "https://openalex.org/I142910587",
+            "key_display_name": "University of Salento",
+            "count": 1105
+        },
+        {
+            "key": "https://openalex.org/I124601658",
+            "key_display_name": "University of Parma",
+            "count": 1104
+        },
+        {
+            "key": "https://openalex.org/I193223587",
+            "key_display_name": "University of Trento",
+            "count": 1102
+        },
+        {
+            "key": "https://openalex.org/I201324441",
+            "key_display_name": "University of Ferrara",
+            "count": 1085
+        },
+        {
+            "key": "https://openalex.org/I45204951",
+            "key_display_name": "University of Calabria",
+            "count": 1072
+        },
+        {
+            "key": "https://openalex.org/I2802818602",
+            "key_display_name": "Gouvernement de la R\u00e9publique fran\u00e7aise",
+            "count": 1065
+        },
+        {
+            "key": "https://openalex.org/I103320735",
+            "key_display_name": "Universit\u00e0 Cattolica del Sacro Cuore",
+            "count": 1060
+        },
+        {
+            "key": "https://openalex.org/I2800387288",
+            "key_display_name": "European Commission",
+            "count": 1057
+        },
+        {
+            "key": "https://openalex.org/I154526488",
+            "key_display_name": "Inserm",
+            "count": 1026
+        },
+        {
+            "key": "https://openalex.org/I102064193",
+            "key_display_name": "University of Siena",
+            "count": 1024
+        },
+        {
+            "key": "https://openalex.org/I119003972",
+            "key_display_name": "Roma Tre University",
+            "count": 1020
+        },
+        {
+            "key": "https://openalex.org/I4210161702",
+            "key_display_name": "Directorate-General Joint Research Centre",
+            "count": 989
+        },
+        {
+            "key": "https://openalex.org/I119439378",
+            "key_display_name": "University of Verona",
+            "count": 987
+        },
+        {
+            "key": "https://openalex.org/I131729948",
+            "key_display_name": "University of Salerno",
+            "count": 981
+        },
+        {
+            "key": "https://openalex.org/I149899117",
+            "key_display_name": "Max Planck Society",
+            "count": 970
+        },
+        {
+            "key": "https://openalex.org/I4210118689",
+            "key_display_name": "Joint Research Centre",
+            "count": 965
+        },
+        {
+            "key": "https://openalex.org/I197809005",
+            "key_display_name": "University of Campania \"Luigi Vanvitelli\"",
+            "count": 924
+        },
+        {
+            "key": "https://openalex.org/I4210131494",
+            "key_display_name": "Minist\u00e8re de l\u2019Enseignement Sup\u00e9rieur et de la Recherche",
+            "count": 917
+        },
+        {
+            "key": "https://openalex.org/I4210090127",
+            "key_display_name": "Minist\u00e8re de l'Europe et des Affaires \u00e9trang\u00e8res",
+            "count": 916
+        },
+        {
+            "key": "https://openalex.org/I4210166444",
+            "key_display_name": "Institut de Recherche pour le D\u00e9veloppement",
+            "count": 915
+        },
+        {
+            "key": "https://openalex.org/I277688954",
+            "key_display_name": "Universit\u00e9 Paris-Saclay",
+            "count": 908
+        },
+        {
+            "key": "https://openalex.org/I4210088668",
+            "key_display_name": "Institut National de Recherche pour l'Agriculture, l'Alimentation et l'Environnement",
+            "count": 890
+        },
+        {
+            "key": "https://openalex.org/I110120368",
+            "key_display_name": "National Agency for New Technologies, Energy and Sustainable Economic Development",
+            "count": 870
+        },
+        {
+            "key": "https://openalex.org/I2746051580",
+            "key_display_name": "Universit\u00e9 Paris Sciences et Lettres",
+            "count": 856
+        },
+        {
+            "key": "https://openalex.org/I2799323385",
+            "key_display_name": "Board of the Swiss Federal Institutes of Technology",
+            "count": 854
+        },
+        {
+            "key": "https://openalex.org/I4210099418",
+            "key_display_name": "CoNISMa",
+            "count": 853
+        },
+        {
+            "key": "https://openalex.org/I1286959531",
+            "key_display_name": "United Nations",
+            "count": 840
+        },
+        {
+            "key": "https://openalex.org/I45129253",
+            "key_display_name": "University College London",
+            "count": 833
+        },
+        {
+            "key": "https://openalex.org/I4210117642",
+            "key_display_name": "Ministry of the Environment and Protection of Land and Sea",
+            "count": 818
+        },
+        {
+            "key": "https://openalex.org/I204730241",
+            "key_display_name": "Universit\u00e9 Paris Cit\u00e9",
+            "count": 817
+        },
+        {
+            "key": "https://openalex.org/I26415053",
+            "key_display_name": "University of L'Aquila",
+            "count": 810
+        },
+        {
+            "key": "https://openalex.org/I4210116113",
+            "key_display_name": "Istituto Superiore per la Protezione e la Ricerca Ambientale",
+            "count": 797
+        },
+        {
+            "key": "https://openalex.org/I141596103",
+            "key_display_name": "University of Lisbon",
+            "count": 772
+        },
+        {
+            "key": "https://openalex.org/I183638586",
+            "key_display_name": "Parthenope University of Naples",
+            "count": 772
+        },
+        {
+            "key": "https://openalex.org/I159650629",
+            "key_display_name": "University of Sassari",
+            "count": 763
+        },
+        {
+            "key": "https://openalex.org/I79940851",
+            "key_display_name": "University of Brescia",
+            "count": 763
+        },
+        {
+            "key": "https://openalex.org/I4387153040",
+            "key_display_name": "CERCA Institution",
+            "count": 740
+        },
+        {
+            "key": "https://openalex.org/I136199984",
+            "key_display_name": "Harvard University",
+            "count": 727
+        },
+        {
+            "key": "https://openalex.org/I4210164369",
+            "key_display_name": "National Institute of Oceanography and Applied Geophysics",
+            "count": 724
+        },
+        {
+            "key": "https://openalex.org/I129043915",
+            "key_display_name": "University of Udine",
+            "count": 688
+        },
+        {
+            "key": "https://openalex.org/I154387261",
+            "key_display_name": "Vita-Salute San Raffaele University",
+            "count": 659
+        },
+        {
+            "key": "https://openalex.org/I30771326",
+            "key_display_name": "Italian Institute of Technology",
+            "count": 656
+        },
+        {
+            "key": "https://openalex.org/I4210096500",
+            "key_display_name": "Institute of Atmospheric Sciences and Climate",
+            "count": 639
+        },
+        {
+            "key": "https://openalex.org/I182534213",
+            "key_display_name": "Universidade do Porto",
+            "count": 637
+        },
+        {
+            "key": "https://openalex.org/I138938424",
+            "key_display_name": "Universit\u00e0 degli Studi della Tuscia",
+            "count": 636
+        },
+        {
+            "key": "https://openalex.org/I4210097159",
+            "key_display_name": "Assistance Publique \u2013 H\u00f4pitaux de Paris",
+            "count": 616
+        },
+        {
+            "key": "https://openalex.org/I2803066834",
+            "key_display_name": "Fondazione IRCCS Ca' Granda Ospedale Maggiore Policlinico",
+            "count": 611
+        },
+        {
+            "key": "https://openalex.org/I115752224",
+            "key_display_name": "University of Insubria",
+            "count": 601
+        },
+        {
+            "key": "https://openalex.org/I39387349",
+            "key_display_name": "University of Chieti-Pescara",
+            "count": 592
+        },
+        {
+            "key": "https://openalex.org/I315704651",
+            "key_display_name": "Leibniz Association",
+            "count": 591
+        },
+        {
+            "key": "https://openalex.org/I4210124779",
+            "key_display_name": "National Aeronautics and Space Administration",
+            "count": 564
+        },
+        {
+            "key": "https://openalex.org/I4210111827",
+            "key_display_name": "CMCC Foundation - Euro-Mediterranean Center on Climate Change",
+            "count": 562
+        },
+        {
+            "key": "https://openalex.org/I68618741",
+            "key_display_name": "Polytechnic University of Bari",
+            "count": 554
+        },
+        {
+            "key": "https://openalex.org/I99464096",
+            "key_display_name": "KU Leuven",
+            "count": 550
+        },
+        {
+            "key": "https://openalex.org/I47508984",
+            "key_display_name": "Imperial College London",
+            "count": 543
+        },
+        {
+            "key": "https://openalex.org/I241749",
+            "key_display_name": "University of Cambridge",
+            "count": 540
+        },
+        {
+            "key": "https://openalex.org/I4210088381",
+            "key_display_name": "Institute for Coastal Marine Environment",
+            "count": 537
+        },
+        {
+            "key": "https://openalex.org/I4210117450",
+            "key_display_name": "Federico II University Hospital",
+            "count": 536
+        },
+        {
+            "key": "https://openalex.org/I71999127",
+            "key_display_name": "Universitat de Barcelona",
+            "count": 531
+        },
+        {
+            "key": "https://openalex.org/I4210087105",
+            "key_display_name": "UK Research and Innovation",
+            "count": 527
+        },
+        {
+            "key": "https://openalex.org/I2802557943",
+            "key_display_name": "Agostino Gemelli University Polyclinic",
+            "count": 525
+        },
+        {
+            "key": "https://openalex.org/I2799986158",
+            "key_display_name": "Arcetri Astrophysical Observatory",
+            "count": 523
+        },
+        {
+            "key": "https://openalex.org/I1330989302",
+            "key_display_name": "United States Department of Energy",
+            "count": 520
+        },
+        {
+            "key": "https://openalex.org/I2801994115",
+            "key_display_name": "European Space Agency",
+            "count": 520
+        },
+        {
+            "key": "https://openalex.org/I190397597",
+            "key_display_name": "University of Urbino",
+            "count": 514
+        },
+        {
+            "key": "https://openalex.org/I21491767",
+            "key_display_name": "Aix-Marseille Universit\u00e9",
+            "count": 505
+        },
+        {
+            "key": "https://openalex.org/I19820366",
+            "key_display_name": "Chinese Academy of Sciences",
+            "count": 501
+        },
+        {
+            "key": "https://openalex.org/I123338534",
+            "key_display_name": "Universit\u00e0 degli Studi del Piemonte Orientale \u201cAmedeo Avogadro\u201d",
+            "count": 498
+        },
+        {
+            "key": "https://openalex.org/I1313323035",
+            "key_display_name": "Russian Academy of Sciences",
+            "count": 487
+        },
+        {
+            "key": "https://openalex.org/I4210107625",
+            "key_display_name": "Institut \u00c9cologie et Environnement",
+            "count": 483
+        },
+        {
+            "key": "https://openalex.org/I2738703131",
+            "key_display_name": "Commissariat \u00e0 l'\u00c9nergie Atomique et aux \u00c9nergies Alternatives",
+            "count": 477
+        },
+        {
+            "key": "https://openalex.org/I40120149",
+            "key_display_name": "University of Oxford",
+            "count": 476
+        },
+        {
+            "key": "https://openalex.org/I35440088",
+            "key_display_name": "ETH Zurich",
+            "count": 468
+        },
+        {
+            "key": "https://openalex.org/I97018004",
+            "key_display_name": "Stanford University",
+            "count": 467
+        },
+        {
+            "key": "https://openalex.org/I4210156707",
+            "key_display_name": "Fondazione IRCCS Istituto Nazionale dei Tumori",
+            "count": 456
+        },
+        {
+            "key": "https://openalex.org/I154202486",
+            "key_display_name": "Ifremer",
+            "count": 451
+        },
+        {
+            "key": "https://openalex.org/I2799535048",
+            "key_display_name": "Centre National d'\u00c9tudes Spatiales",
+            "count": 447
+        },
+        {
+            "key": "https://openalex.org/I1320745970",
+            "key_display_name": "Food and Agriculture Organization of the United Nations",
+            "count": 446
+        },
+        {
+            "key": "https://openalex.org/I48633490",
+            "key_display_name": "Mass General Brigham",
+            "count": 445
+        },
+        {
+            "key": "https://openalex.org/I71209653",
+            "key_display_name": "Bocconi University",
+            "count": 445
+        },
+        {
+            "key": "https://openalex.org/I4210100742",
+            "key_display_name": "Institute for Space Astrophysics and Planetology",
+            "count": 444
+        },
+        {
+            "key": "https://openalex.org/I11039511",
+            "key_display_name": "University of Bergamo",
+            "count": 437
+        },
+        {
+            "key": "https://openalex.org/I899635006",
+            "key_display_name": "Universit\u00e9 Grenoble Alpes",
+            "count": 436
+        },
+        {
+            "key": "https://openalex.org/I4405255721",
+            "key_display_name": "Sistema Nazionale per la Protezione dell'Ambiente",
+            "count": 432
+        },
+        {
+            "key": "https://openalex.org/I59725666",
+            "key_display_name": "University of Reggio Calabria",
+            "count": 431
+        },
+        {
+            "key": "https://openalex.org/I4210125105",
+            "key_display_name": "Consiglio per la ricerca in agricoltura e l\u2019analisi dell\u2019economia agraria",
+            "count": 429
+        },
+        {
+            "key": "https://openalex.org/I96673099",
+            "key_display_name": "Technical University of Denmark",
+            "count": 418
+        },
+        {
+            "key": "https://openalex.org/I4210117053",
+            "key_display_name": "Regione Puglia",
+            "count": 413
+        },
+        {
+            "key": "https://openalex.org/I4210123352",
+            "key_display_name": "Bambino Ges\u00f9 Children's Hospital",
+            "count": 412
+        },
+        {
+            "key": "https://openalex.org/I203339264",
+            "key_display_name": "Universit\u00e9 de Lyon",
+            "count": 411
+        },
+        {
+            "key": "https://openalex.org/I6141010",
+            "key_display_name": "European Institute of Oncology",
+            "count": 406
+        },
+        {
+            "key": "https://openalex.org/I134560555",
+            "key_display_name": "Universit\u00e9 Toulouse III - Paul Sabatier",
+            "count": 404
+        },
+        {
+            "key": "https://openalex.org/I162290304",
+            "key_display_name": "Scuola Superiore Sant'Anna",
+            "count": 404
+        },
+        {
+            "key": "https://openalex.org/I19894307",
+            "key_display_name": "Universit\u00e9 de Montpellier",
+            "count": 403
+        },
+        {
+            "key": "https://openalex.org/I60858718",
+            "key_display_name": "University of Aveiro",
+            "count": 403
+        },
+        {
+            "key": "https://openalex.org/I1339471597",
+            "key_display_name": "Humanitas University",
+            "count": 398
+        },
+        {
+            "key": "https://openalex.org/I145311948",
+            "key_display_name": "Johns Hopkins University",
+            "count": 395
+        },
+        {
+            "key": "https://openalex.org/I4210096427",
+            "key_display_name": "Institut des Sciences Biologiques",
+            "count": 390
+        },
+        {
+            "key": "https://openalex.org/I171543936",
+            "key_display_name": "Free University of Bozen-Bolzano",
+            "count": 389
+        },
+        {
+            "key": "https://openalex.org/I20272500",
+            "key_display_name": "University of Basilicata",
+            "count": 388
+        },
+        {
+            "key": "https://openalex.org/I202391551",
+            "key_display_name": "Czech Academy of Sciences",
+            "count": 383
+        },
+        {
+            "key": "https://openalex.org/I112859197",
+            "key_display_name": "Universit\u00e0 di Camerino",
+            "count": 378
+        },
+        {
+            "key": "https://openalex.org/I2801247003",
+            "key_display_name": "United Nations Economic and Social Council",
+            "count": 373
+        },
+        {
+            "key": "https://openalex.org/I4210118596",
+            "key_display_name": "Water Research Institute",
+            "count": 369
+        },
+        {
+            "key": "https://openalex.org/I4210146472",
+            "key_display_name": "Ospedale Policlinico San Martino",
+            "count": 369
+        },
+        {
+            "key": "https://openalex.org/I2801453606",
+            "key_display_name": "Australian Government",
+            "count": 367
+        },
+        {
+            "key": "https://openalex.org/I4405258862",
+            "key_display_name": "Universit\u00e9 de Toulouse",
+            "count": 366
+        },
+        {
+            "key": "https://openalex.org/I114457229",
+            "key_display_name": "University of Geneva",
+            "count": 365
+        },
+        {
+            "key": "https://openalex.org/I27897274",
+            "key_display_name": "Istituto Superiore di Sanit\u00e0",
+            "count": 362
+        },
+        {
+            "key": "https://openalex.org/I4210151560",
+            "key_display_name": "Institut de Ci\u00e8ncies del Mar",
+            "count": 362
+        },
+        {
+            "key": "https://openalex.org/I1293226324",
+            "key_display_name": "UNESCO",
+            "count": 361
+        },
+        {
+            "key": "https://openalex.org/I223822909",
+            "key_display_name": "Heidelberg University",
+            "count": 359
+        },
+        {
+            "key": "https://openalex.org/I159176309",
+            "key_display_name": "Universit\u00e4t Hamburg",
+            "count": 357
+        },
+        {
+            "key": "https://openalex.org/I100532134",
+            "key_display_name": "Universit\u00e9 Claude Bernard Lyon 1",
+            "count": 353
+        },
+        {
+            "key": "https://openalex.org/I4210099368",
+            "key_display_name": "Puglia Salute",
+            "count": 353
+        },
+        {
+            "key": "https://openalex.org/I76903346",
+            "key_display_name": "University of Coimbra",
+            "count": 348
+        },
+        {
+            "key": "https://openalex.org/I1334819555",
+            "key_display_name": "Memorial Sloan Kettering Cancer Center",
+            "count": 347
+        },
+        {
+            "key": "https://openalex.org/I4210131924",
+            "key_display_name": "Hellenic Centre for Marine Research",
+            "count": 347
+        },
+        {
+            "key": "https://openalex.org/I4210159647",
+            "key_display_name": "Osservatorio Astronomico di Padova",
+            "count": 345
+        },
+        {
+            "key": "https://openalex.org/I2800004676",
+            "key_display_name": "Observatoire de Paris",
+            "count": 343
+        },
+        {
+            "key": "https://openalex.org/I106296451",
+            "key_display_name": "University of Foggia",
+            "count": 341
+        },
+        {
+            "key": "https://openalex.org/I39565521",
+            "key_display_name": "Office of Science",
+            "count": 341
+        },
+        {
+            "key": "https://openalex.org/I4210119117",
+            "key_display_name": "Azienda USL di Bologna",
+            "count": 340
+        },
+        {
+            "key": "https://openalex.org/I1306266525",
+            "key_display_name": "Goddard Space Flight Center",
+            "count": 339
+        },
+        {
+            "key": "https://openalex.org/I27837315",
+            "key_display_name": "University of Michigan",
+            "count": 337
+        },
+        {
+            "key": "https://openalex.org/I12323705",
+            "key_display_name": "The Abdus Salam International Centre for Theoretical Physics (ICTP)",
+            "count": 336
+        },
+        {
+            "key": "https://openalex.org/I4210097083",
+            "key_display_name": "IRCCS Azienda Ospedliero-Universitaria di Bologna Policlinico di Sant'Orsola",
+            "count": 335
+        },
+        {
+            "key": "https://openalex.org/I43439940",
+            "key_display_name": "University of Southampton",
+            "count": 335
+        },
+        {
+            "key": "https://openalex.org/I32597200",
+            "key_display_name": "Ghent University",
+            "count": 334
+        },
+        {
+            "key": "https://openalex.org/I124055696",
+            "key_display_name": "University of Copenhagen",
+            "count": 333
+        },
+        {
+            "key": "https://openalex.org/I913481162",
+            "key_display_name": "Wageningen University & Research",
+            "count": 329
+        },
+        {
+            "key": "https://openalex.org/I4210145102",
+            "key_display_name": "Institut Polytechnique de Paris",
+            "count": 327
+        },
+        {
+            "key": "https://openalex.org/I122411786",
+            "key_display_name": "California Institute of Technology",
+            "count": 326
+        },
+        {
+            "key": "https://openalex.org/I98677209",
+            "key_display_name": "University of Edinburgh",
+            "count": 326
+        },
+        {
+            "key": "https://openalex.org/I4210115393",
+            "key_display_name": "Azienda Ospedaliero-Universitaria Careggi",
+            "count": 325
+        },
+        {
+            "key": "https://openalex.org/I205783295",
+            "key_display_name": "Cornell University",
+            "count": 324
+        },
+        {
+            "key": "https://openalex.org/I8204097",
+            "key_display_name": "Ludwig-Maximilians-Universit\u00e4t M\u00fcnchen",
+            "count": 324
+        },
+        {
+            "key": "https://openalex.org/I21250087",
+            "key_display_name": "Charles University",
+            "count": 322
+        },
+        {
+            "key": "https://openalex.org/I103187081",
+            "key_display_name": "Smithsonian Institution",
+            "count": 319
+        },
+        {
+            "key": "https://openalex.org/I123044942",
+            "key_display_name": "Universitat Aut\u00f2noma de Barcelona",
+            "count": 319
+        },
+        {
+            "key": "https://openalex.org/I200777214",
+            "key_display_name": "National and Kapodistrian University of Athens",
+            "count": 318
+        },
+        {
+            "key": "https://openalex.org/I4210095849",
+            "key_display_name": "CNRS Ing\u00e9nierie",
+            "count": 318
+        },
+        {
+            "key": "https://openalex.org/I201448701",
+            "key_display_name": "University of Washington",
+            "count": 314
+        },
+        {
+            "key": "https://openalex.org/I129627893",
+            "key_display_name": "University of Molise",
+            "count": 313
+        },
+        {
+            "key": "https://openalex.org/I9617848",
+            "key_display_name": "Universitat Polit\u00e8cnica de Catalunya",
+            "count": 312
+        },
+        {
+            "key": "https://openalex.org/I98358874",
+            "key_display_name": "Delft University of Technology",
+            "count": 311
+        },
+        {
+            "key": "https://openalex.org/I133731052",
+            "key_display_name": "University of Helsinki",
+            "count": 310
+        },
+        {
+            "key": "https://openalex.org/I193662353",
+            "key_display_name": "Utrecht University",
+            "count": 310
+        },
+        {
+            "key": "https://openalex.org/I887064364",
+            "key_display_name": "University of Amsterdam",
+            "count": 309
+        },
+        {
+            "key": "https://openalex.org/I78577930",
+            "key_display_name": "Columbia University",
+            "count": 307
+        },
+        {
+            "key": "https://openalex.org/I28407311",
+            "key_display_name": "University of Manchester",
+            "count": 306
+        },
+        {
+            "key": "https://openalex.org/I4387155568",
+            "key_display_name": "Argentine-German Geodetic Observatory",
+            "count": 305
+        },
+        {
+            "key": "https://openalex.org/I99542240",
+            "key_display_name": "Polish Academy of Sciences",
+            "count": 303
+        },
+        {
+            "key": "https://openalex.org/I151201029",
+            "key_display_name": "Consejo Nacional de Investigaciones Cient\u00edficas y T\u00e9cnicas",
+            "count": 301
+        },
+        {
+            "key": "https://openalex.org/I4210123736",
+            "key_display_name": "Ministerio de Ciencia, Tecnolog\u00eda e Innovaci\u00f3n",
+            "count": 301
+        },
+        {
+            "key": "https://openalex.org/I4387155925",
+            "key_display_name": "Istituto di Ricovero e Cura a Carattere Scientifico San Raffaele",
+            "count": 301
+        },
+        {
+            "key": "https://openalex.org/I4210133214",
+            "key_display_name": "IRCCS Ospedale San Raffaele",
+            "count": 298
+        },
+        {
+            "key": "https://openalex.org/I118564535",
+            "key_display_name": "University of Bern",
+            "count": 296
+        },
+        {
+            "key": "https://openalex.org/I1330342723",
+            "key_display_name": "Mayo Clinic",
+            "count": 296
+        },
+        {
+            "key": "https://openalex.org/I155125353",
+            "key_display_name": "Universit\u00e0 Campus Bio-Medico",
+            "count": 296
+        },
+        {
+            "key": "https://openalex.org/I17974374",
+            "key_display_name": "Universidade de S\u00e3o Paulo",
+            "count": 296
+        }
+    ]
+}

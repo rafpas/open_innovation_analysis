@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenAlex Institution Graph</title>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <script src="./institutions_full_details_dict.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        body { background-color: #f1f5f9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .card { @apply bg-white p-6 rounded-xl shadow-sm border border-slate-200; }
+        .btn-primary { @apply bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg transition-all shadow-md flex items-center justify-center gap-2; }
+        .btn-secondary { @apply bg-slate-600 hover:bg-slate-700 text-white font-semibold py-2 px-4 rounded-lg transition-all shadow-sm flex items-center justify-center gap-2; }
+        .custom-scroll::-webkit-scrollbar { width: 5px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #f1f1f1; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        #networkGraph { min-height: 1100px; }
+    </style>
+</head>
+<body class="text-slate-800">
+<div id="app" class="min-h-screen flex flex-col">
+    <header class="bg-slate-900 text-white p-4 shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto max-w-7xl flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-blue-600 p-2 rounded-lg"><i class="fa-solid fa-diagram-project text-white text-xl"></i></div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight">OpenAlex Institution Graph</h1>
+                    <p class="text-xs text-slate-400 font-mono">Run full paged query and build collaboration network</p>
+                </div>
+            </div>
+            <div class="hidden md:block px-3 py-1 bg-slate-800 rounded-full text-xs text-green-400 border border-slate-700">
+                <i class="fas fa-database mr-1"></i>Cache: localStorage overwrite on run
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto p-4 flex-grow max-w-7xl space-y-6">
+        <section class="card">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fas fa-filter text-blue-500"></i> Configurazione Query Primaria
+                </h2>
+                <div class="text-xs text-slate-500" v-if="cacheMeta.exists">
+                    Cache disponibile: {{ cacheMeta.createdAtLocal }}
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+                <div class="md:col-span-3 space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1 uppercase">Paese (ISO)</label>
+                        <input v-model="form.country" type="text" class="w-full border-slate-300 rounded-lg shadow-sm text-sm p-2.5 bg-slate-50">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1 uppercase">Anno Inizio</label>
+                            <input v-model="form.startYear" type="number" class="w-full border-slate-300 rounded-lg shadow-sm text-sm p-2.5 bg-slate-50">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1 uppercase">Anno Fine</label>
+                            <input v-model="form.endYear" type="number" class="w-full border-slate-300 rounded-lg shadow-sm text-sm p-2.5 bg-slate-50">
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <button @click="runQuery" :disabled="loading" class="btn-primary w-full">
+                            <span v-if="loading"><i class="fas fa-circle-notch fa-spin"></i> Run Query in corso...</span>
+                            <span v-else><i class="fas fa-play"></i> Run Query</span>
+                        </button>
+                        <button @click="loadCacheGraph" :disabled="loading || !cacheMeta.exists" class="btn-secondary w-full">
+                            <i class="fas fa-folder-open"></i> Carica Cache
+                        </button>
+                        <button @click="clearCache" :disabled="loading || !cacheMeta.exists" class="btn-secondary w-full bg-red-600 hover:bg-red-700">
+                            <i class="fas fa-trash"></i> Pulisci Cache
+                        </button>
+                    </div>
+                </div>
+
+                <div class="md:col-span-9 space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1 uppercase">Dizionario (Query Booleana)</label>
+                        <textarea v-model="form.query" rows="3" class="w-full border-slate-300 rounded-lg shadow-sm text-xs font-mono p-3 bg-slate-50 text-slate-600 leading-relaxed"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-2 uppercase">Istituzioni (Include / Exclude)</label>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div class="border border-slate-200 rounded-lg p-3 bg-slate-50">
+                                <div class="text-[10px] font-bold uppercase text-blue-700 mb-2">Include (seed)</div>
+                                <div class="flex gap-2 mb-2">
+                                    <input v-model="includeInstitutionInput" @keyup.enter.prevent="addInstitutionId('include')" type="text" placeholder="es. i5561750 o lista con |" class="w-full border-slate-300 rounded-lg shadow-sm text-xs font-mono p-2 bg-white text-slate-600">
+                                    <button @click="addInstitutionId('include')" type="button" class="px-3 py-2 text-xs rounded-lg bg-blue-600 text-white hover:bg-blue-700">+</button>
+                                </div>
+                                <div class="max-h-28 overflow-y-auto custom-scroll pr-1 space-y-1">
+                                    <div v-for="(id, idx) in form.institutionsInclude" :key="'inc-' + idx" class="flex items-center justify-between text-[11px] font-mono bg-white border border-slate-200 rounded px-2 py-1">
+                                        <span class="truncate pr-2" :title="formatInstitutionLabel(id)">{{ formatInstitutionLabel(id) }}</span>
+                                        <button @click="removeInstitutionId('include', idx)" type="button" class="text-red-500 hover:text-red-700">&times;</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="border border-slate-200 rounded-lg p-3 bg-slate-50">
+                                <div class="text-[10px] font-bold uppercase text-red-700 mb-2">Exclude (globale)</div>
+                                <div class="flex gap-2 mb-2">
+                                    <input v-model="excludeInstitutionInput" @keyup.enter.prevent="addInstitutionId('exclude')" type="text" placeholder="es. i4210155236 o lista con |" class="w-full border-slate-300 rounded-lg shadow-sm text-xs font-mono p-2 bg-white text-slate-600">
+                                    <button @click="addInstitutionId('exclude')" type="button" class="px-3 py-2 text-xs rounded-lg bg-red-600 text-white hover:bg-red-700">+</button>
+                                </div>
+                                <div class="max-h-28 overflow-y-auto custom-scroll pr-1 space-y-1">
+                                    <div v-for="(id, idx) in form.institutionsExclude" :key="'exc-' + idx" class="flex items-center justify-between text-[11px] font-mono bg-white border border-slate-200 rounded px-2 py-1">
+                                        <span class="truncate pr-2" :title="formatInstitutionLabel(id)">{{ formatInstitutionLabel(id) }}</span>
+                                        <button @click="removeInstitutionId('exclude', idx)" type="button" class="text-red-500 hover:text-red-700">&times;</button>
+                                    </div>
+                                </div>
+                                <div class="text-[10px] text-slate-500 mt-2 break-all" v-if="excludeFilterPreview">{{ excludeFilterPreview }}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- <div class="text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded p-2 break-all">
+                        <strong>Filtro corrente (query primaria):</strong> {{ currentFilterPreview }}
+                    </div> -->
+                </div>
+            </div>
+        </section>
+
+        <section class="card" v-if="cacheMeta.exists">
+            <h3 class="font-bold text-slate-700 text-sm uppercase tracking-wider mb-2">Cache localStorage</h3>
+            <div class="text-xs text-slate-600 space-y-1">
+                <div><strong>Creato:</strong> {{ cacheMeta.createdAtLocal }}</div>
+                <div><strong>Works in cache:</strong> {{ cacheMeta.worksCount }}</div>
+                <div><strong>Query cache (filter):</strong> <span class="font-mono break-all">{{ cacheMeta.queryFilter }}</span></div>
+            </div>
+        </section>
+
+        <section class="card" v-if="cacheMeta.exists">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-3">
+                <h3 class="font-bold text-slate-700 text-sm uppercase tracking-wider">
+                    <i class="fas fa-list mr-2 text-slate-600"></i> Articoli in Cache
+                </h3>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input
+                        v-model="workSearch"
+                        type="text"
+                        placeholder="Filtra per titolo, autore o universita"
+                        class="w-full sm:w-80 border-slate-300 rounded-lg shadow-sm text-xs p-2.5 bg-slate-50 text-slate-700"
+                    >
+                    <button @click="calculateCollaborationStats" :disabled="loading" class="btn-secondary bg-emerald-600 hover:bg-emerald-700">
+                        <i class="fas fa-calculator"></i> Calcola
+                    </button>
+                </div>
+            </div>
+
+            <div class="text-xs text-slate-500 mb-3">
+                Articoli caricati: <strong>{{ worksData.length }}</strong> | Filtrati: <strong>{{ filteredWorks.length }}</strong>
+            </div>
+
+            <div class="max-h-[460px] overflow-y-auto custom-scroll border border-slate-200 rounded-lg p-2 bg-slate-50 space-y-2">
+                <details v-for="(work, idx) in filteredWorks" :key="work.id || idx" class="bg-white border border-slate-200 rounded-lg px-3 py-2">
+                    <summary class="cursor-pointer text-xs font-semibold text-slate-700 leading-snug">
+                        {{ idx + 1 }}. {{ work.title || 'Titolo non disponibile' }}
+                    </summary>
+                    <div class="mt-2 text-xs text-slate-600 space-y-2">
+                        <div>
+                            <strong>Autori:</strong>
+                            <div v-if="work.authors && work.authors.length" class="mt-1 space-y-1">
+                                <div v-for="(author, aIdx) in work.authors" :key="(author.id || author.name || 'a') + '-' + aIdx" class="leading-snug">
+                                    {{ aIdx + 1 }}. {{ author.name || 'Autore non disponibile' }} ({{ author.position || 'n/a' }}) - {{ formatAuthorInstitutions(author) }}
+                                </div>
+                            </div>
+                            <div v-else class="mt-1 text-amber-700">Autori non disponibili in questa cache.</div>
+                        </div>
+                        <div>
+                            <strong>Universita / Istituzioni:</strong>
+                            <div class="mt-1 flex flex-wrap gap-1">
+                                <span v-for="(inst, iIdx) in (work.institutions || [])" :key="(inst.id || inst.name || 'i') + '-' + iIdx" class="px-2 py-1 rounded bg-slate-100 border border-slate-200 text-[11px]">
+                                    {{ inst.name || inst.id }}
+                                </span>
+                                <span v-if="!work.institutions || !work.institutions.length" class="text-amber-700">Istituzioni non disponibili.</span>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+                <div v-if="!filteredWorks.length" class="text-xs text-slate-500 px-2 py-3">
+                    Nessun articolo da mostrare. Carica cache o esegui una query.
+                </div>
+            </div>
+
+            <div class="mt-4" v-if="collaborationStats.calculated">
+                <h4 class="font-bold text-slate-700 text-xs uppercase tracking-wider mb-2">
+                    Widget Collaborazione (calcolo: {{ collaborationStats.calculatedAt }})
+                </h4>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div class="rounded-lg border border-emerald-200 bg-emerald-50 p-3">
+                        <div class="text-[11px] uppercase text-emerald-700 font-bold">Out-Collaboration</div>
+                        <div class="text-xl font-bold text-emerald-900 mt-1">{{ collaborationStats.outLeadership }}</div>
+                        <div class="text-[11px] text-emerald-800 mt-1">Puglia in First/Last con partner stranieri.</div>
+                    </div>
+                    <div class="rounded-lg border border-blue-200 bg-blue-50 p-3">
+                        <div class="text-[11px] uppercase text-blue-700 font-bold">In-Collaboration</div>
+                        <div class="text-xl font-bold text-blue-900 mt-1">{{ collaborationStats.inNetwork }}</div>
+                        <div class="text-[11px] text-blue-800 mt-1">Puglia in Middle con partner stranieri.</div>
+                    </div>
+                    <div class="rounded-lg border border-slate-300 bg-slate-50 p-3">
+                        <div class="text-[11px] uppercase text-slate-700 font-bold">Bilancio</div>
+                        <div class="text-xl font-bold text-slate-900 mt-1">{{ collaborationStats.balanceScore }}</div>
+                        <div class="text-[11px] text-slate-700 mt-1">
+                            Leadership: {{ collaborationStats.leadershipShare.toFixed(1) }}% | Network: {{ collaborationStats.networkShare.toFixed(1) }}%
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-3 text-xs text-slate-600">
+                    Totale lavori con almeno una istituzione pugliese: <strong>{{ collaborationStats.totalWithPuglia }}</strong> |
+                    Internazionali: <strong>{{ collaborationStats.internationalWithPuglia }}</strong> |
+                    Domestici: <strong>{{ collaborationStats.domesticOnly }}</strong> |
+                    Ruolo misto/non classificato: <strong>{{ collaborationStats.mixedRole }}</strong> |
+                    Dati posizione mancanti: <strong>{{ collaborationStats.noPositionData }}</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-3 mb-4">
+                <h3 class="font-bold text-slate-700 text-sm uppercase tracking-wider">
+                    <i class="fas fa-project-diagram mr-2 text-blue-600"></i> Grafo Istituzioni e Relazioni
+                </h3>
+                <div class="text-xs text-slate-500">
+                    Nodes: <strong>{{ graphStats.nodes }}</strong> | Edges: <strong>{{ graphStats.edges }}</strong> | Works analizzati: <strong>{{ graphStats.works }}</strong>
+                </div>
+            </div>
+
+            <div class="mb-3 text-xs text-slate-600" v-if="loading">
+                <i class="fas fa-circle-notch fa-spin"></i> {{ progress.message }}
+            </div>
+            <div class="mb-3 text-xs text-slate-600" v-else-if="progress.message">
+                {{ progress.message }}
+            </div>
+
+            <div id="networkGraph" class="w-full rounded-lg border border-slate-200"></div>
+        </section>
+    </main>
+</div>
+
+<script>
+    const { createApp, ref, reactive, computed, onMounted, nextTick } = Vue;
+
+    createApp({
+        setup() {
+            const BASE_URL = 'https://api.openalex.org/works';
+            const PER_PAGE = 200;
+            const CACHE_KEY = 'openalex_graph_cache_v1';
+            const MAX_RENDER_NODES = 1400;
+            const MAX_RENDER_EDGES = 5500;
+            const MAX_INST_PER_WORK_FOR_EDGES = 40;
+
+            const loading = ref(false);
+            const includeInstitutionInput = ref('');
+            const excludeInstitutionInput = ref('');
+            const institutionsById = ref({});
+            const worksData = ref([]);
+            const workSearch = ref('');
+            const networkInstance = ref(null);
+
+            const progress = reactive({ message: '' });
+            const graphStats = reactive({ nodes: 0, edges: 0, works: 0 });
+            const cacheMeta = reactive({
+                exists: false,
+                createdAt: '',
+                createdAtLocal: '',
+                queryFilter: '',
+                worksCount: 0
+            });
+            const collaborationStats = reactive({
+                calculated: false,
+                calculatedAt: '',
+                totalWithPuglia: 0,
+                internationalWithPuglia: 0,
+                domesticOnly: 0,
+                outLeadership: 0,
+                inNetwork: 0,
+                mixedRole: 0,
+                noPositionData: 0,
+                balanceScore: 0,
+                leadershipShare: 0,
+                networkShare: 0
+            });
+
+            const form = reactive({
+                country: 'IT',
+                startYear: 2014,
+                endYear: 2024,
+                query: '"blue economy" OR "blue growth" OR "ocean economy" OR "marine economy" OR "economia blu" OR "crescita blu" OR "crescita del blu" OR fisheries OR fishing OR aquaculture OR mariculture OR "fish farming" OR seafood OR "marine biotechnology" OR microalgae OR macroalgae OR seaweed OR algae OR "offshore wind" OR "marine renewable energy" OR "wave energy" OR "tidal energy" OR "blue energy" OR desalination OR "seawater desalination" OR "marine spatial planning" OR "blue carbon" OR seagrass OR posidonia OR benthic OR "marine ecology" OR "marine biodiversity" OR "maritime transport" OR shipping OR "port infrastructure" OR shipbuilding OR "ship repair" OR "naval architecture" OR boatbuilding OR yacht* OR "coastal management" OR "coastal erosion" OR shoreline OR "coastal zone" OR "coastal tourism" OR "marine tourism" OR "nautical tourism" OR "cruise tourism" OR "microplastic*" OR "marine littering" OR "marine pollution" OR "port"',
+                institutionsInclude: ['i68618741', 'i142910587', 'i106296451', 'i5561750', 'i4210108634', 'i4210166808', 'i4210144761', 'i4210099368', 'i4210148743', 'i4210131270', 'i4210117053', 'i4210122493'],
+                institutionsExclude: ['i4210155236']
+            });
+
+            const normalizeOpenAlexId = (id) => {
+                if (!id) return '';
+                return id.trim().toLowerCase().replace(/^https?:\/\/openalex\.org\//, '');
+            };
+
+            const normalizeInstitutionInput = (value) => {
+                if (!value) return '';
+                return value
+                    .toLowerCase()
+                    .trim()
+                    .replace(/^!?\s*authorships\.institutions\.lineage:\s*!?/, '')
+                    .replace(/^!+/, '')
+                    .replace(/^https?:\/\/openalex\.org\//, '');
+            };
+
+            const parseInstitutionIds = (value) => {
+                return value
+                    .split(/[|,;\s]+/)
+                    .map(part => normalizeInstitutionInput(part))
+                    .filter(Boolean);
+            };
+
+            const normalizeAuthorPosition = (position, index = 0, total = 0) => {
+                const normalized = String(position || '').toLowerCase().trim();
+                if (normalized === 'first' || normalized === 'middle' || normalized === 'last') return normalized;
+                if (total <= 1) return 'first';
+                if (index === 0) return 'first';
+                if (index === total - 1) return 'last';
+                return 'middle';
+            };
+
+            const normalizeWorkRecord = (work) => {
+                const institutions = Array.isArray(work?.institutions) ? work.institutions : [];
+                const authors = Array.isArray(work?.authors) ? work.authors : [];
+
+                return {
+                    id: normalizeOpenAlexId(work?.id) || String(work?.id || ''),
+                    title: String(work?.title || ''),
+                    institutions: institutions.map(inst => ({
+                        id: normalizeOpenAlexId(inst?.id) || '',
+                        name: String(inst?.name || inst?.display_name || inst?.id || ''),
+                        country: String(inst?.country || 'Unknown')
+                    })).filter(inst => inst.id || inst.name),
+                    authors: authors.map((author, idx) => {
+                        const authorInstitutions = Array.isArray(author?.institutions) ? author.institutions : [];
+                        return {
+                            id: normalizeOpenAlexId(author?.id) || '',
+                            name: String(author?.name || author?.display_name || ''),
+                            position: normalizeAuthorPosition(author?.position, idx, authors.length),
+                            institutions: authorInstitutions.map(inst => ({
+                                id: normalizeOpenAlexId(inst?.id) || '',
+                                name: String(inst?.name || inst?.display_name || inst?.id || ''),
+                                country: String(inst?.country || 'Unknown')
+                            })).filter(inst => inst.id || inst.name)
+                        };
+                    }).filter(author => author.name || author.id)
+                };
+            };
+
+            const getIncludeIds = () => [...new Set(form.institutionsInclude.map(id => normalizeInstitutionInput(id)).filter(Boolean))];
+            const getExcludeIds = () => [...new Set(form.institutionsExclude.map(id => normalizeInstitutionInput(id)).filter(Boolean))];
+            const buildFilter = (parts) => parts.filter(Boolean).join(',');
+
+            const buildPrimaryFilter = () => {
+                const includeIds = getIncludeIds();
+                const excludeIds = getExcludeIds();
+                const dateFilter = `publication_year:${form.startYear}-${form.endYear}`;
+                const topicQuery = `title_and_abstract.search:${form.query}`;
+                const countryFilter = `authorships.countries:${form.country}`;
+                const includeLineageFilter = includeIds.length ? `authorships.institutions.lineage:${includeIds.join('|')}` : '';
+                const excludeLineageFilters = excludeIds.map(id => `authorships.institutions.lineage:!${id}`);
+                return buildFilter([topicQuery, countryFilter, dateFilter, includeLineageFilter, ...excludeLineageFilters]);
+            };
+
+            const currentFilterPreview = computed(() => buildPrimaryFilter());
+            const excludeFilterPreview = computed(() => {
+                const ids = getExcludeIds();
+                if (!ids.length) return '';
+                return ids.map(id => `authorships.institutions.lineage:!${id}`).join(',');
+            });
+
+            const filteredWorks = computed(() => {
+                const rows = worksData.value || [];
+                const query = workSearch.value.trim().toLowerCase();
+                if (!query) return rows;
+
+                return rows.filter(work => {
+                    if ((work.title || '').toLowerCase().includes(query)) return true;
+                    if ((work.authors || []).some(author => (author.name || '').toLowerCase().includes(query))) return true;
+                    return (work.institutions || []).some(inst =>
+                        (inst.name || inst.id || '').toLowerCase().includes(query)
+                    );
+                });
+            });
+
+            const loadInstitutionsIndex = async () => {
+                if (Object.keys(institutionsById.value).length > 0) return;
+                if (window.INSTITUTIONS_BY_ID && typeof window.INSTITUTIONS_BY_ID === 'object') {
+                    institutionsById.value = window.INSTITUTIONS_BY_ID;
+                    return;
+                }
+                const response = await fetch('institutions_full_details.json');
+                if (!response.ok) throw new Error('Impossibile leggere institutions_full_details.json');
+                const rows = await response.json();
+                institutionsById.value = rows.reduce((acc, item) => {
+                    const id = normalizeOpenAlexId(item.id);
+                    if (id) acc[id] = item;
+                    return acc;
+                }, {});
+            };
+
+            const formatInstitutionLabel = (id) => {
+                const normalizedId = normalizeInstitutionInput(id);
+                const details = institutionsById.value[normalizedId];
+                if (!details || !details.name) return normalizedId;
+                return `${normalizedId} - ${details.name}`;
+            };
+
+            const formatAuthorInstitutions = (author) => {
+                const institutions = Array.isArray(author?.institutions) ? author.institutions : [];
+                const names = institutions.map(inst => inst.name || inst.id).filter(Boolean);
+                return names.length ? names.join('; ') : 'Istituzione non disponibile';
+            };
+
+            const addInstitutionId = (mode) => {
+                const isInclude = mode === 'include';
+                const source = isInclude ? includeInstitutionInput.value : excludeInstitutionInput.value;
+                const ids = parseInstitutionIds(source);
+                if (!ids.length) return;
+                const target = isInclude ? form.institutionsInclude : form.institutionsExclude;
+                ids.forEach(id => {
+                    if (!target.includes(id)) target.push(id);
+                });
+                if (isInclude) includeInstitutionInput.value = '';
+                else excludeInstitutionInput.value = '';
+            };
+
+            const removeInstitutionId = (mode, index) => {
+                const target = mode === 'include' ? form.institutionsInclude : form.institutionsExclude;
+                target.splice(index, 1);
+            };
+
+            const simplifyWork = (work) => {
+                const byId = {};
+                const authorships = Array.isArray(work.authorships) ? work.authorships : [];
+                const authors = authorships.map((authorship, idx) => {
+                    const authorInstitutionsById = {};
+                    (authorship.institutions || []).forEach(inst => {
+                        const id = normalizeOpenAlexId(inst.id);
+                        if (!id) return;
+                        const details = institutionsById.value[id] || {};
+                        if (!byId[id]) {
+                            byId[id] = {
+                                id,
+                                name: details.name || inst.display_name || id,
+                                country: details.country || inst.country || 'Unknown'
+                            };
+                        }
+                        if (authorInstitutionsById[id]) return;
+                        authorInstitutionsById[id] = {
+                            id,
+                            name: details.name || inst.display_name || id,
+                            country: details.country || inst.country || 'Unknown'
+                        };
+                    });
+
+                    return {
+                        id: normalizeOpenAlexId(authorship.author?.id) || '',
+                        name: authorship.author?.display_name || authorship.raw_author_name || `Autore ${idx + 1}`,
+                        position: normalizeAuthorPosition(authorship.author_position, idx, authorships.length),
+                        institutions: Object.values(authorInstitutionsById)
+                    };
+                });
+
+                return normalizeWorkRecord({
+                    id: normalizeOpenAlexId(work.id) || work.id,
+                    title: work.title || '',
+                    institutions: Object.values(byId),
+                    authors
+                });
+            };
+
+            const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+            const hashString = (value) => {
+                let hash = 0;
+                const str = String(value || '');
+                for (let i = 0; i < str.length; i++) {
+                    hash = ((hash << 5) - hash) + str.charCodeAt(i);
+                    hash |= 0;
+                }
+                return Math.abs(hash);
+            };
+
+            const palette = ['#0ea5e9', '#22c55e', '#f59e0b', '#8b5cf6', '#ef4444', '#14b8a6', '#f43f5e', '#84cc16', '#6366f1', '#06b6d4', '#a855f7'];
+            const colorByCountry = (country) => {
+                const idx = hashString(country || 'unknown') % palette.length;
+                return palette[idx];
+            };
+
+            const fetchWorksPageWithRetry = async (filter, page, maxRetry = 3) => {
+                let attempt = 0;
+                while (attempt <= maxRetry) {
+                    try {
+                        return await axios.get(BASE_URL, {
+                            params: {
+                                filter,
+                                page,
+                                per_page: PER_PAGE,
+                                select: 'id,title,authorships'
+                            }
+                        });
+                    } catch (error) {
+                        const status = error?.response?.status;
+                        attempt += 1;
+                        if ((status === 429 || status >= 500) && attempt <= maxRetry) {
+                            await sleep(800 * attempt);
+                            continue;
+                        }
+                        throw error;
+                    }
+                }
+                throw new Error('Errore fetch pagina OpenAlex');
+            };
+
+            const buildGraphFromWorks = async (works) => {
+                const seedSet = new Set(getIncludeIds());
+                const nodesMap = new Map();
+                const edgesMap = new Map();
+                const linkStrengthByNode = new Map();
+                let processedWorks = 0;
+
+                for (let w = 0; w < works.length; w++) {
+                    const work = works[w];
+                    const instList = (work.institutions || []).filter(Boolean);
+                    const uniqueIds = [...new Set(instList.map(i => normalizeOpenAlexId(i.id)).filter(Boolean))];
+                    if (!uniqueIds.length) continue;
+                    processedWorks += 1;
+
+                    const nameById = {};
+                    const countryById = {};
+                    instList.forEach(i => {
+                        const id = normalizeOpenAlexId(i.id);
+                        if (!id) return;
+                        if (!nameById[id]) nameById[id] = i.name || id;
+                        if (!countryById[id]) countryById[id] = i.country || institutionsById.value[id]?.country || 'Unknown';
+                    });
+
+                    uniqueIds.forEach(id => {
+                        const item = nodesMap.get(id) || { id, label: id, pubCount: 0, country: 'Unknown' };
+                        item.pubCount += 1;
+                        item.label = institutionsById.value[id]?.name || nameById[id] || item.label;
+                        item.country = institutionsById.value[id]?.country || countryById[id] || item.country || 'Unknown';
+                        nodesMap.set(id, item);
+                    });
+
+                    const idsForEdges = uniqueIds
+                        .filter(id => seedSet.has(id))
+                        .slice(0, MAX_INST_PER_WORK_FOR_EDGES);
+                    for (let i = 0; i < idsForEdges.length; i++) {
+                        for (let j = i + 1; j < idsForEdges.length; j++) {
+                            const a = idsForEdges[i];
+                            const b = idsForEdges[j];
+                            const key = a < b ? `${a}|${b}` : `${b}|${a}`;
+                            const edge = edgesMap.get(key) || { from: a, to: b, weight: 0 };
+                            edge.weight += 1;
+                            edgesMap.set(key, edge);
+                            linkStrengthByNode.set(a, (linkStrengthByNode.get(a) || 0) + 1);
+                            linkStrengthByNode.set(b, (linkStrengthByNode.get(b) || 0) + 1);
+                        }
+                    }
+                    if ((w + 1) % 300 === 0) {
+                        progress.message = `Costruzione grafo: ${w + 1}/${works.length} articoli...`;
+                        await sleep(0);
+                    }
+                }
+
+                const nodesByCountry = new Map();
+                Array.from(nodesMap.values()).forEach(node => {
+                    const country = node.country || 'Unknown';
+                    if (!nodesByCountry.has(country)) nodesByCountry.set(country, []);
+                    nodesByCountry.get(country).push(node);
+                });
+
+                const countries = Array.from(nodesByCountry.keys()).sort((a, b) => a.localeCompare(b));
+                const countryAnchors = new Map();
+                const clusterRadius = 1500;
+                countries.forEach((country, idx) => {
+                    const angle = (2 * Math.PI * idx) / Math.max(1, countries.length);
+                    countryAnchors.set(country, {
+                        x: Math.cos(angle) * clusterRadius,
+                        y: Math.sin(angle) * clusterRadius
+                    });
+                });
+
+                const allNodes = Array.from(nodesMap.values()).map(node => {
+                    const isSeed = seedSet.has(node.id);
+                    const country = node.country || 'Unknown';
+                    const countryColor = colorByCountry(country);
+                    const seedColor = '#f59e0b';
+                    const linkStrength = linkStrengthByNode.get(node.id) || 0;
+                    const sizeWeight = node.pubCount + (0.55 * linkStrength);
+                    const borderWidth = isSeed
+                        ? Math.max(4, Math.min(9, 4 + Math.log2(node.pubCount + 1)))
+                        : Math.max(1.8, Math.min(5, 1.6 + Math.log2(linkStrength + 1)));
+                    const anchor = countryAnchors.get(country) || { x: 0, y: 0 };
+                    const spread = isSeed ? 260 : 220;
+                    const jitterX = ((hashString(`${node.id}-x`) % 1000) / 1000 - 0.5) * spread;
+                    const jitterY = ((hashString(`${node.id}-y`) % 1000) / 1000 - 0.5) * spread;
+
+                    return {
+                        id: node.id,
+                        label: node.label,
+                        shape: isSeed ? 'star' : 'dot',
+                        value: sizeWeight,
+                        group: country,
+                        x: anchor.x + jitterX,
+                        y: anchor.y + jitterY,
+                        color: {
+                            background: isSeed ? seedColor : countryColor,
+                            border: isSeed ? '#b45309' : '#334155',
+                            highlight: { background: isSeed ? seedColor : countryColor, border: '#0f172a' }
+                        },
+                        borderWidth,
+                        borderWidthSelected: borderWidth + 1.5,
+                        font: { size: isSeed ? 14 : 12, color: '#0f172a' },
+                        title: `${node.label}<br/>ID: ${node.id}<br/>Country: ${country}<br/>Pubblicazioni: ${node.pubCount}<br/>Link strength: ${linkStrength}${isSeed ? '<br/><strong>Seed Institution (Query Match)</strong>' : ''}`
+                    };
+                });
+
+                const sortedNodes = [...allNodes].sort((a, b) => {
+                    const aSeed = seedSet.has(a.id) ? 1 : 0;
+                    const bSeed = seedSet.has(b.id) ? 1 : 0;
+                    if (aSeed !== bSeed) return bSeed - aSeed;
+                    return (b.value || 0) - (a.value || 0);
+                });
+                const selectedNodes = sortedNodes.slice(0, MAX_RENDER_NODES);
+                const selectedNodeIds = new Set(selectedNodes.map(n => n.id));
+
+                const allEdges = Array.from(edgesMap.values()).map(edge => ({
+                    from: edge.from,
+                    to: edge.to,
+                    value: edge.weight,
+                    width: Math.max(1.4, Math.min(14, 1.8 + Math.log2(edge.weight + 1) * 1.6)),
+                    title: `Collaborazioni: ${edge.weight}`,
+                    color: {
+                        color: '#64748b',
+                        highlight: '#1e293b',
+                        hover: '#334155',
+                        opacity: Math.min(0.95, 0.35 + Math.log2(edge.weight + 1) / 6)
+                    }
+                }));
+
+                const selectedEdges = allEdges
+                    .filter(e => selectedNodeIds.has(e.from) && selectedNodeIds.has(e.to))
+                    .sort((a, b) => (b.value || 0) - (a.value || 0))
+                    .slice(0, MAX_RENDER_EDGES);
+
+                graphStats.nodes = selectedNodes.length;
+                graphStats.edges = selectedEdges.length;
+                graphStats.works = processedWorks;
+
+                if (allNodes.length > selectedNodes.length || allEdges.length > selectedEdges.length) {
+                    progress.message = `Grafo campionato per visualizzazione: nodi ${selectedNodes.length}/${allNodes.length}, archi ${selectedEdges.length}/${allEdges.length}.`;
+                }
+
+                return { nodes: selectedNodes, edges: selectedEdges };
+            };
+
+            const renderGraph = async (works) => {
+                const container = document.getElementById('networkGraph');
+                if (!container) return;
+                if (typeof vis === 'undefined') {
+                    progress.message = 'vis-network non disponibile';
+                    return;
+                }
+
+                if (networkInstance.value) {
+                    networkInstance.value.destroy();
+                    networkInstance.value = null;
+                }
+
+                const { nodes, edges } = await buildGraphFromWorks(works);
+                if (!nodes.length) {
+                    progress.message = 'Nessun nodo disponibile con i dati correnti.';
+                    return;
+                }
+
+                const data = {
+                    nodes: new vis.DataSet(nodes),
+                    edges: new vis.DataSet(edges)
+                };
+
+                const options = {
+                    autoResize: true,
+                    layout: {
+                        improvedLayout: true,
+                        randomSeed: 42
+                    },
+                    interaction: {
+                        hover: true,
+                        tooltipDelay: 120,
+                        navigationButtons: true,
+                        hideEdgesOnDrag: false,
+                        hideNodesOnDrag: false
+                    },
+                    nodes: {
+                        shape: 'dot',
+                        borderWidth: 2,
+                        scaling: { min: 10, max: 62 },
+                        font: { color: '#0f172a', size: 12, face: 'Segoe UI' }
+                    },
+                    edges: {
+                        smooth: {
+                            enabled: true,
+                            type: 'dynamic',
+                            roundness: 0.18
+                        },
+                        scaling: { min: 1, max: 14 }
+                    },
+                    physics: {
+                        enabled: false
+                    }
+                };
+
+                networkInstance.value = new vis.Network(container, data, options);
+                networkInstance.value.fit({ animation: { duration: 450 } });
+            };
+
+            const updateCacheMeta = () => {
+                cacheMeta.exists = false;
+                cacheMeta.createdAt = '';
+                cacheMeta.createdAtLocal = '';
+                cacheMeta.queryFilter = '';
+                cacheMeta.worksCount = 0;
+                const raw = localStorage.getItem(CACHE_KEY);
+                if (!raw) return;
+
+                try {
+                    const parsed = JSON.parse(raw);
+                    cacheMeta.exists = true;
+                    cacheMeta.createdAt = parsed.createdAt || '';
+                    cacheMeta.createdAtLocal = parsed.createdAt ? new Date(parsed.createdAt).toLocaleString() : '-';
+                    cacheMeta.queryFilter = parsed.queryFilter || '';
+                    cacheMeta.worksCount = parsed.works?.length || 0;
+                } catch (error) {
+                    cacheMeta.exists = false;
+                }
+            };
+
+            const resetCollaborationStats = () => {
+                collaborationStats.calculated = false;
+                collaborationStats.calculatedAt = '';
+                collaborationStats.totalWithPuglia = 0;
+                collaborationStats.internationalWithPuglia = 0;
+                collaborationStats.domesticOnly = 0;
+                collaborationStats.outLeadership = 0;
+                collaborationStats.inNetwork = 0;
+                collaborationStats.mixedRole = 0;
+                collaborationStats.noPositionData = 0;
+                collaborationStats.balanceScore = 0;
+                collaborationStats.leadershipShare = 0;
+                collaborationStats.networkShare = 0;
+            };
+
+            const loadWorksFromCacheOnly = () => {
+                const raw = localStorage.getItem(CACHE_KEY);
+                if (!raw) {
+                    worksData.value = [];
+                    return [];
+                }
+                try {
+                    const parsed = JSON.parse(raw);
+                    const rows = Array.isArray(parsed.works) ? parsed.works : [];
+                    worksData.value = rows.map(normalizeWorkRecord);
+                    return worksData.value;
+                } catch (error) {
+                    worksData.value = [];
+                    return [];
+                }
+            };
+
+            const saveCache = (payload) => {
+                localStorage.setItem(CACHE_KEY, JSON.stringify(payload));
+                updateCacheMeta();
+            };
+
+            const clearCache = () => {
+                localStorage.removeItem(CACHE_KEY);
+                worksData.value = [];
+                workSearch.value = '';
+                resetCollaborationStats();
+                updateCacheMeta();
+                progress.message = 'Cache locale rimossa.';
+            };
+
+            const loadCacheGraph = async () => {
+                const rows = loadWorksFromCacheOnly();
+                if (!rows.length) {
+                    progress.message = 'Nessun work disponibile nella cache locale.';
+                    return;
+                }
+                await renderGraph(rows);
+                progress.message = `Grafo caricato da cache (${rows.length} works).`;
+            };
+
+            const calculateCollaborationStats = () => {
+                if (!worksData.value.length) {
+                    loadWorksFromCacheOnly();
+                }
+
+                if (!worksData.value.length) {
+                    resetCollaborationStats();
+                    progress.message = 'Nessun work in cache disponibile per il calcolo.';
+                    return;
+                }
+
+                const includeSet = new Set(getIncludeIds());
+                if (!includeSet.size) {
+                    resetCollaborationStats();
+                    progress.message = 'Nessuna istituzione presente nel filtro INCLUDE.';
+                    return;
+                }
+
+                const result = {
+                    totalWithPuglia: 0,
+                    internationalWithPuglia: 0,
+                    domesticOnly: 0,
+                    outLeadership: 0,
+                    inNetwork: 0,
+                    mixedRole: 0,
+                    noPositionData: 0
+                };
+
+                worksData.value.forEach(work => {
+                    const institutions = Array.isArray(work.institutions) ? work.institutions : [];
+                    const hasPugliaInstitution = institutions.some(inst => includeSet.has(normalizeOpenAlexId(inst.id)));
+                    if (!hasPugliaInstitution) return;
+
+                    result.totalWithPuglia += 1;
+
+                    const hasForeignPartner = institutions.some(inst => {
+                        const normalizedId = normalizeOpenAlexId(inst.id);
+                        const rawCountry = inst.country || institutionsById.value[normalizedId]?.country || '';
+                        const country = String(rawCountry).toUpperCase().trim();
+                        return !includeSet.has(normalizedId) && !!country && country !== 'IT' && country !== 'UNKNOWN';
+                    });
+
+                    if (!hasForeignPartner) {
+                        result.domesticOnly += 1;
+                        return;
+                    }
+
+                    result.internationalWithPuglia += 1;
+
+                    const authors = Array.isArray(work.authors) ? work.authors : [];
+                    if (!authors.length) {
+                        result.noPositionData += 1;
+                        return;
+                    }
+
+                    const pugliaPositions = [];
+                    authors.forEach((author, idx) => {
+                        const authorInstitutions = Array.isArray(author.institutions) ? author.institutions : [];
+                        const hasPugliaAuthorInstitution = authorInstitutions.some(inst => includeSet.has(normalizeOpenAlexId(inst.id)));
+                        if (!hasPugliaAuthorInstitution) return;
+                        pugliaPositions.push(normalizeAuthorPosition(author.position, idx, authors.length));
+                    });
+
+                    if (!pugliaPositions.length) {
+                        result.noPositionData += 1;
+                        return;
+                    }
+
+                    const hasLeadership = pugliaPositions.some(position => position === 'first' || position === 'last');
+                    const onlyMiddle = pugliaPositions.every(position => position === 'middle');
+
+                    if (hasLeadership) result.outLeadership += 1;
+                    else if (onlyMiddle) result.inNetwork += 1;
+                    else result.mixedRole += 1;
+                });
+
+                const compared = result.outLeadership + result.inNetwork;
+                collaborationStats.calculated = true;
+                collaborationStats.calculatedAt = new Date().toLocaleString();
+                collaborationStats.totalWithPuglia = result.totalWithPuglia;
+                collaborationStats.internationalWithPuglia = result.internationalWithPuglia;
+                collaborationStats.domesticOnly = result.domesticOnly;
+                collaborationStats.outLeadership = result.outLeadership;
+                collaborationStats.inNetwork = result.inNetwork;
+                collaborationStats.mixedRole = result.mixedRole;
+                collaborationStats.noPositionData = result.noPositionData;
+                collaborationStats.balanceScore = result.outLeadership - result.inNetwork;
+                collaborationStats.leadershipShare = compared ? (result.outLeadership / compared) * 100 : 0;
+                collaborationStats.networkShare = compared ? (result.inNetwork / compared) * 100 : 0;
+                progress.message = `Widget collaborazione aggiornato su ${result.totalWithPuglia} lavori pugliesi.`;
+            };
+
+            const runQuery = async () => {
+                loading.value = true;
+                progress.message = 'Preparazione query...';
+
+                try {
+                    await loadInstitutionsIndex();
+
+                    const filter = buildPrimaryFilter();
+                    const queryUrl = `${BASE_URL}?${new URLSearchParams({
+                        page: '1',
+                        per_page: String(PER_PAGE),
+                        filter,
+                        select: 'id,title,authorships'
+                    }).toString()}`;
+
+                    let page = 1;
+                    let totalPages = 1;
+                    let totalCount = 0;
+                    const allWorks = [];
+
+                    while (page <= totalPages) {
+                        progress.message = `Download pagina ${page}/${totalPages}...`;
+                        const response = await fetchWorksPageWithRetry(filter, page);
+                        const meta = response.data?.meta || {};
+                        const results = response.data?.results || [];
+
+                        if (page === 1) {
+                            totalCount = meta.count || 0;
+                            totalPages = Math.max(1, Math.ceil(totalCount / PER_PAGE));
+                        }
+
+                        const simplified = results.map(simplifyWork);
+                        allWorks.push(...simplified);
+
+                        if (!results.length) break;
+                        page += 1;
+                        await sleep(100);
+                    }
+
+                    worksData.value = allWorks.map(normalizeWorkRecord);
+                    await renderGraph(allWorks);
+
+                    saveCache({
+                        version: 2,
+                        createdAt: new Date().toISOString(),
+                        queryFilter: filter,
+                        queryUrl,
+                        totalCount,
+                        works: worksData.value
+                    });
+
+                    resetCollaborationStats();
+
+                    progress.message = `Completato. Works scaricati: ${allWorks.length}. Cache sovrascritta.`;
+                } catch (error) {
+                    const apiMessage = error?.response?.data?.error || error?.message || 'Errore sconosciuto';
+                    progress.message = `Errore query: ${apiMessage}`;
+                } finally {
+                    loading.value = false;
+                    nextTick(() => {
+                        if (networkInstance.value) networkInstance.value.redraw();
+                    });
+                }
+            };
+
+            onMounted(async () => {
+                updateCacheMeta();
+                try {
+                    await loadInstitutionsIndex();
+                } catch (error) {
+                    progress.message = 'Attenzione: dizionario istituzioni non caricato.';
+                }
+                if (cacheMeta.exists) {
+                    loadWorksFromCacheOnly();
+                    progress.message = 'Cache trovata. Usa "Carica Cache" per costruire il grafo.';
+                }
+            });
+
+            return {
+                form,
+                loading,
+                includeInstitutionInput,
+                excludeInstitutionInput,
+                workSearch,
+                excludeFilterPreview,
+                currentFilterPreview,
+                cacheMeta,
+                progress,
+                graphStats,
+                worksData,
+                filteredWorks,
+                collaborationStats,
+                addInstitutionId,
+                removeInstitutionId,
+                formatInstitutionLabel,
+                formatAuthorInstitutions,
+                runQuery,
+                loadCacheGraph,
+                clearCache,
+                calculateCollaborationStats
+            };
+        }
+    }).mount('#app');
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+   8 import bs4
+   9 pip install bs4
+  10 python .\openalex_istituzioni_italia_match.py
+  11 pip install pdfplumber
+  12 python .\openalex_istituzioni_italia_match.py
+  13 pip install rapidfuzz
+  14 python .\openalex_istituzioni_italia_match.py
+  15 pip install unidecode
+  16 python .\openalex_istituzioni_italia_match.py
+  17 python .\openalex_istituzioni_italia_match.py
+  18 pip install lxml
+  19 python .\openalex_istituzioni_italia_match.py
+  20 pip install openpyxl
+  21 pip install html5lib
